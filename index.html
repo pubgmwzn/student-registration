@@ -1,0 +1,842 @@
+<!-- SW202512100030
+Using html 5 elements and forms elemens,
+Create a MPCI Registrar Registration Form,
+FileName: mpciregistrationform.html
+
+For the Design, try to explore to apply some CSS,
+At the bottom, display your @ your Name and contacts....-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MPC Online Enrollment Portal</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* --- Validation Styles --- */
+        .form-group input.invalid,
+        .form-group select.invalid {
+            border-color: #dc2626 !important;
+            background-color: #fff5f5 !important;
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1) !important;
+        }
+
+        .error-msg {
+            color: #dc2626;
+            font-size: 0.75rem;
+            margin-top: 4px;
+            display: none;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .error-msg.show {
+            display: flex;
+        }
+
+        .required-star {
+            color: #dc2626;
+            margin-left: 2px;
+        }
+
+        /* --- AY Header Editable --- */
+        .ay-display {
+            font-size: 0.9rem;
+            opacity: 0.95;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.12);
+            padding: 6px 14px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.25);
+        }
+
+        .ay-input {
+            background: rgba(0, 0, 0, 0.25);
+            border: none;
+            border-bottom: 2px solid rgba(255,255,255,0.7);
+            color: #000000;
+            font-weight: 700;
+            font-size: 0.9rem;
+            font-family: inherit;
+            letter-spacing: 0.5px;
+            width: 88px;
+            text-align: center;
+            outline: none;
+            padding: 2px 6px;
+            border-radius: 4px 4px 0 0;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .ay-input::placeholder {
+            color: rgba(255,255,255,0.6);
+        }
+
+        .ay-input:focus {
+            border-bottom-color: #ffffff;
+            background: rgba(0, 0, 0, 0.35);
+        }
+
+        /* --- Success Modal Overlay --- */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(17, 24, 39, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 999;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal-box {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 25px 60px rgba(30, 64, 175, 0.2);
+            padding: 50px 45px;
+            max-width: 480px;
+            width: 90%;
+            text-align: center;
+            animation: modalPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            border-top: 6px solid #1e40af;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .modal-box::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 120px;
+            background: linear-gradient(135deg, #dbeafe 0%, #eff6ff 100%);
+            z-index: 0;
+        }
+
+        .modal-icon-wrap {
+            position: relative;
+            z-index: 1;
+            margin-bottom: 20px;
+        }
+
+        .modal-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #1e40af, #3b82f6);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            box-shadow: 0 8px 25px rgba(30, 64, 175, 0.35);
+        }
+
+        .modal-icon i {
+            color: #fff;
+            font-size: 2rem;
+        }
+
+        .modal-content-area {
+            position: relative;
+            z-index: 1;
+        }
+
+        .modal-title {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #1e40af;
+            margin: 0 0 8px;
+        }
+
+        .modal-subtitle {
+            color: #6b7280;
+            font-size: 0.95rem;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .modal-ref-box {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 10px;
+            padding: 16px 20px;
+            margin-bottom: 28px;
+        }
+
+        .modal-ref-box .ref-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #3b82f6;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .modal-ref-box .ref-number {
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: #1e40af;
+            letter-spacing: 2px;
+        }
+
+        .modal-info-list {
+            text-align: left;
+            background: #f9fafb;
+            border-radius: 8px;
+            padding: 14px 18px;
+            margin-bottom: 25px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .modal-info-list li {
+            list-style: none;
+            padding: 5px 0;
+            font-size: 0.88rem;
+            color: #374151;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .modal-info-list li i {
+            color: #1e40af;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        .btn-close-modal {
+            background: linear-gradient(135deg, #1e40af, #3b82f6);
+            color: #fff;
+            border: none;
+            padding: 14px 40px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            transition: opacity 0.2s, transform 0.2s;
+            letter-spacing: 0.3px;
+        }
+
+        .btn-close-modal:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        @keyframes modalPop {
+            from { opacity: 0; transform: scale(0.85) translateY(20px); }
+            to   { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        /* --- Section Alert Banner --- */
+        .validation-alert {
+            display: none;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-left: 4px solid #dc2626;
+            border-radius: 6px;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            color: #b91c1c;
+            font-size: 0.88rem;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .validation-alert.show {
+            display: flex;
+        }
+
+        /* --- Submit Button pulse --- */
+        .btn-primary {
+            transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 6px 20px rgba(30, 64, 175, 0.35);
+        }
+
+        /* --- Required field indicator on card header --- */
+        .required-note {
+            font-size: 0.78rem;
+            color: #6b7280;
+            font-weight: 400;
+            margin-top: 2px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="site-header">
+        <div class="header-container">
+            <div class="logo-area">
+                <img src="MPCI LOGO.png" alt="Logo" class="logo-img">
+                <div class="school-info">
+                    <h1>MALLIG PLAINS COLLEGES, INC.</h1>
+                    <p>Pre-Enrollment Portal • Office of the Registrar</p>
+                </div>
+            </div>
+            <div class="ay-display">
+                <i class="fas fa-calendar-alt"></i>
+                AY&nbsp;
+                <input type="text" class="ay-input" id="header-ay-input"
+                    value="2025-2026" placeholder="YYYY-YYYY" maxlength="9"
+                    title="Click to edit Academic Year">
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== SUCCESS MODAL ==================== -->
+    <div class="modal-overlay" id="successModal">
+        <div class="modal-box">
+            <div class="modal-icon-wrap">
+                <div class="modal-icon">
+                    <i class="fas fa-check"></i>
+                </div>
+            </div>
+            <div class="modal-content-area">
+                <h2 class="modal-title">Application Submitted!</h2>
+                <p class="modal-subtitle">
+                    Your enrollment application has been successfully received. Please keep your reference number for tracking.
+                </p>
+                <div class="modal-ref-box">
+                    <div class="ref-label">Reference Number</div>
+                    <div class="ref-number" id="refNumber">---</div>
+                </div>
+                <ul class="modal-info-list">
+                    <li><i class="fas fa-info-circle"></i> Please visit the Registrar's Office within 3 working days to complete your enrollment.</li>
+                    <li><i class="fas fa-file-alt"></i> Bring all submitted requirements and a printed copy of this form.</li>
+                    <li><i class="fas fa-clock"></i> Office hours: Mon–Fri, 8:00 AM – 5:00 PM.</li>
+                </ul>
+                <button class="btn-close-modal" onclick="closeModal()">
+                    <i class="fas fa-check-circle"></i>&nbsp; Done
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <div class="main-container">
+
+        <div class="page-title">
+            <h2>Online Enrollment Form</h2>
+            <p>Please complete all required fields accurately. Fields marked with <span style="color:#dc2626;">*</span> are required.</p>
+        </div>
+
+        <div class="validation-alert" id="globalAlert">
+            <i class="fas fa-exclamation-triangle"></i>
+            <span>Please fill in all required fields before submitting.</span>
+        </div>
+
+        <form id="enrollForm" novalidate>
+
+            <!-- ===== 1. STUDENT INFORMATION ===== -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-user-graduate"></i> Student Information</h3>
+                </div>
+
+                <div class="form-row">
+                    <div class="col-4 form-group">
+                        <label>Last Name <span class="required-star">*</span></label>
+                        <input type="text" id="lastName" name="lastName" placeholder="e.g. Dela Cruz">
+                        <span class="error-msg" id="err-lastName"><i class="fas fa-exclamation-circle"></i> Last name is required.</span>
+                    </div>
+                    <div class="col-4 form-group">
+                        <label>Given Name <span class="required-star">*</span></label>
+                        <input type="text" id="givenName" name="givenName" placeholder="e.g. Juan">
+                        <span class="error-msg" id="err-givenName"><i class="fas fa-exclamation-circle"></i> Given name is required.</span>
+                    </div>
+                    <div class="col-2 form-group">
+                        <label>Middle Name</label>
+                        <input type="text" name="middleName" placeholder="e.g. Santos">
+                    </div>
+                    <div class="col-2 form-group">
+                        <label>Major</label>
+                        <input type="text" name="major" placeholder="e.g. English">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="col-3 form-group">
+                        <label>LRN (New)</label>
+                        <input type="text" id="lrn" name="lrn" maxlength="12" placeholder="12-digit LRN">
+                        <span class="error-msg" id="err-lrn"><i class="fas fa-exclamation-circle"></i> LRN must be 12 digits if provided.</span>
+                    </div>
+                    <div class="col-3 form-group">
+                        <label>ID No. (Old)</label>
+                        <input type="text" name="idNo" placeholder="Old ID Number">
+                    </div>
+                    <div class="col-2 form-group">
+                        <label>Course <span class="required-star">*</span></label>
+                        <select id="course" name="course">
+                            <option value="">-- Select --</option>
+                            <option>BSIT</option>
+                            <option>BSA</option>
+                            <option>BSHM</option>
+                            <option>BEED</option>
+                            <option>BSED</option>
+                            <option>BSBA</option>
+                            <option>BS Crim</option>
+                        </select>
+                        <span class="error-msg" id="err-course"><i class="fas fa-exclamation-circle"></i> Please select a course.</span>
+                    </div>
+                    <div class="col-2 form-group">
+                        <label>Year <span class="required-star">*</span></label>
+                        <select id="year" name="year">
+                            <option value="">-- Select --</option>
+                            <option>1st</option>
+                            <option>2nd</option>
+                            <option>3rd</option>
+                            <option>4th</option>
+                        </select>
+                        <span class="error-msg" id="err-year"><i class="fas fa-exclamation-circle"></i> Please select a year level.</span>
+                    </div>
+                    <div class="col-2 form-group">
+                        <label>Nationality</label>
+                        <input type="text" name="nationality" value="Filipino">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="col-3 form-group">
+                        <label>Semester <span class="required-star">*</span></label>
+                        <select id="semester" name="semester">
+                            <option value="">-- Select --</option>
+                            <option>1st</option>
+                            <option>2nd</option>
+                            <option>Summer</option>
+                        </select>
+                        <span class="error-msg" id="err-semester"><i class="fas fa-exclamation-circle"></i> Please select a semester.</span>
+                    </div>
+                    <div class="col-3 form-group">
+                        <label>Academic Year <span class="required-star">*</span></label>
+                        <input type="text" id="academicYear" name="academicYear"
+                               value="2025-2026" placeholder="e.g. 2025-2026" maxlength="9"
+                               readonly
+                               style="background:#eff6ff; cursor:default; color:#1e40af; font-weight:600;"
+                               title="Edit the AY from the header">
+                        <span style="font-size:0.75rem; color:#3b82f6; margin-top:3px; display:flex; align-items:center; gap:4px;">
+                            <i class="fas fa-arrow-up"></i> Edit from the header above
+                        </span>
+                        <span class="error-msg" id="err-academicYear"><i class="fas fa-exclamation-circle"></i> Format: YYYY-YYYY (e.g. 2025-2026)</span>
+                    </div>
+                    <div class="col-2 form-group">
+                        <label>Sex <span class="required-star">*</span></label>
+                        <select id="sex" name="sex">
+                            <option value="">-- Select --</option>
+                            <option value="M">Male</option>
+                            <option value="F">Female</option>
+                        </select>
+                        <span class="error-msg" id="err-sex"><i class="fas fa-exclamation-circle"></i> Please select sex.</span>
+                    </div>
+                    <div class="col-2 form-group">
+                        <label>Civil Status</label>
+                        <select name="status">
+                            <option>Single</option>
+                            <option>Married</option>
+                            <option>Widowed</option>
+                            <option>Separated</option>
+                        </select>
+                    </div>
+                    <div class="col-2 form-group">
+                        <label>Mobile No. <span class="required-star">*</span></label>
+                        <input type="tel" id="mobileNo" name="mobileNo" placeholder="09XXXXXXXXX" maxlength="11">
+                        <span class="error-msg" id="err-mobileNo"><i class="fas fa-exclamation-circle"></i> Enter a valid 11-digit PH number.</span>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="col-6 form-group">
+                        <label>Permanent Address <span class="required-star">*</span></label>
+                        <input type="text" id="address" name="address" placeholder="Street, Barangay, City/Municipality, Province">
+                        <span class="error-msg" id="err-address"><i class="fas fa-exclamation-circle"></i> Permanent address is required.</span>
+                    </div>
+                    <div class="col-3 form-group">
+                        <label>Birthplace <span class="required-star">*</span></label>
+                        <input type="text" id="birthplace" name="birthplace" placeholder="City/Municipality, Province">
+                        <span class="error-msg" id="err-birthplace"><i class="fas fa-exclamation-circle"></i> Birthplace is required.</span>
+                    </div>
+                    <div class="col-3 form-group">
+                        <label>Birthdate <span class="required-star">*</span></label>
+                        <input type="date" id="birthdate" name="birthdate">
+                        <span class="error-msg" id="err-birthdate"><i class="fas fa-exclamation-circle"></i> Birthdate is required.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== 2. FAMILY BACKGROUND ===== -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-users"></i> Family Background</h3>
+                </div>
+                <div class="form-row">
+                    <div class="col-6 form-group">
+                        <label>Father's Name <span class="required-star">*</span></label>
+                        <input type="text" id="fatherName" name="fatherName" placeholder="Full Name">
+                        <span class="error-msg" id="err-fatherName"><i class="fas fa-exclamation-circle"></i> Father's name is required.</span>
+                    </div>
+                    <div class="col-6 form-group">
+                        <label>Occupation</label>
+                        <input type="text" name="fatherOccupation" placeholder="e.g. Farmer, Employee">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="col-6 form-group">
+                        <label>Mother's Name <span class="required-star">*</span></label>
+                        <input type="text" id="motherName" name="motherName" placeholder="Full Name (Maiden)">
+                        <span class="error-msg" id="err-motherName"><i class="fas fa-exclamation-circle"></i> Mother's name is required.</span>
+                    </div>
+                    <div class="col-6 form-group">
+                        <label>Occupation</label>
+                        <input type="text" name="motherOccupation" placeholder="e.g. Housewife, Teacher">
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== 3. EDUCATIONAL ATTAINMENT ===== -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-school"></i> Educational Attainment</h3>
+                </div>
+
+                <div class="table-responsive">
+                    <table>
+                        <colgroup>
+                            <col style="width: 20%;">
+                            <col style="width: 40%;">
+                            <col style="width: 15%;">
+                            <col style="width: 25%;">
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <th>Level</th>
+                                <th>School Name <span class="required-star">*</span></th>
+                                <th>Year Graduated</th>
+                                <th>Honors Received</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="font-weight: 600; padding-left: 15px;">Elementary</td>
+                                <td>
+                                    <input type="text" id="elemSchool" name="elemSchool" placeholder="Enter Elementary School">
+                                    <span class="error-msg" id="err-elemSchool" style="margin-top:2px;"><i class="fas fa-exclamation-circle"></i> Required</span>
+                                </td>
+                                <td><input type="text" name="elemYear" placeholder="e.g. 2015"></td>
+                                <td><input type="text" name="elemHonors" placeholder="e.g. With Honors"></td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: 600; padding-left: 15px;">Secondary</td>
+                                <td>
+                                    <input type="text" id="secSchool" name="secSchool" placeholder="Enter High School">
+                                    <span class="error-msg" id="err-secSchool" style="margin-top:2px;"><i class="fas fa-exclamation-circle"></i> Required</span>
+                                </td>
+                                <td><input type="text" name="secYear" placeholder="e.g. 2019"></td>
+                                <td><input type="text" name="secHonors" placeholder="e.g. With High Honors"></td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: 600; padding-left: 15px;">College</td>
+                                <td><input type="text" name="collegeSchool" placeholder="If applicable"></td>
+                                <td><input type="text" name="collegeYear" placeholder="e.g. 2023"></td>
+                                <td><input type="text" name="collegeHonors" placeholder="Honors"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div style="margin-top: 25px;">
+                    <label style="font-weight: 600; margin-bottom: 10px; display: block;">
+                        Admission Requirements <span style="color:#6b7280; font-weight:400;">(Check all submitted):</span>
+                    </label>
+                    <div class="req-grid">
+                        <label class="checkbox-label"><input type="checkbox" name="req_138"> Form 138 (Card)</label>
+                        <label class="checkbox-label"><input type="checkbox" name="req_moral"> Good Moral</label>
+                        <label class="checkbox-label"><input type="checkbox" name="req_ncae"> NCAE Result</label>
+                        <label class="checkbox-label"><input type="checkbox" name="req_brgy"> Brgy. Residency</label>
+                        <label class="checkbox-label"><input type="checkbox" name="req_psa"> PSA Birth Certificate</label>
+                        <label class="checkbox-label"><input type="checkbox" name="req_photo"> 2×2 Photos</label>
+                        <label class="checkbox-label"><input type="checkbox" name="req_envelope"> Brown Envelope</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== 4. SUBJECT LOAD ===== -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-book-open"></i> Subject Load</h3>
+                </div>
+
+                <div class="form-row">
+                    <div class="col-12 form-group">
+                        <label>School, Semester and School Year last attended:</label>
+                        <input type="text" name="lastAttended" placeholder="e.g. MPCI, 1st Semester, AY 2024-2025">
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table>
+                        <colgroup>
+                            <col style="width: 7%;">
+                            <col style="width: 5%;">
+                            <col style="width: 25%;">
+                            <col style="width: 5%;">
+                            <col style="width: 8%;">
+                            <col style="width: 7%;">
+                            <col style="width: 5%;">
+                            <col style="width: 25%;">
+                            <col style="width: 5%;">
+                            <col style="width: 8%;">
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <th colspan="5" class="header-group">SUBJECTS TAKEN (PREVIOUS SEMESTER)</th>
+                                <th colspan="5" class="header-group" style="border-left: 2px solid #bfdbfe;">SUBJECTS TO BE ENROLLED</th>
+                            </tr>
+                            <tr>
+                                <th>Code</th>
+                                <th>No.</th>
+                                <th>Descriptive Title</th>
+                                <th>Units</th>
+                                <th style="border-right: 2px solid #ccc;">Instructor</th>
+                                <th>Code</th>
+                                <th>No.</th>
+                                <th>Descriptive Title</th>
+                                <th>Units</th>
+                                <th>Instructor</th>
+                            </tr>
+                        </thead>
+                        <tbody id="subjectRows">
+                            <!-- Generated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ===== 5. VERIFICATION & APPROVAL ===== -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-signature"></i> Verification & Approval</h3>
+                </div>
+
+                <p style="text-align: center; color: var(--text-gray); font-style: italic; margin-bottom: 25px;">
+                    I certify that all information on this application are correct and complete.
+                </p>
+
+                <div style="max-width: 320px; margin: 0 auto 40px auto; text-align: center;">
+                    <input type="text" id="studentSig" name="studentSig"
+                           style="width:100%; border:none; border-bottom: 2px solid var(--primary-color);
+                                  text-align:center; padding:10px; font-weight:bold; background:transparent;
+                                  font-size:1rem;"
+                           placeholder="Type full name as signature">
+                    <span class="error-msg" id="err-studentSig" style="justify-content:center; margin-top:6px;">
+                        <i class="fas fa-exclamation-circle"></i> Signature (full name) is required.
+                    </span>
+                    <div style="margin-top: 8px; font-weight: 700; color: var(--primary-color);">Student's Signature over Printed Name</div>
+                </div>
+
+                <div class="signature-section">
+                    <div class="sig-box">
+                        <label>Interviewed by:</label>
+                        <input type="text" name="sigCounselor" placeholder="Counselor's Name">
+                        <div class="sig-title">Guidance Counselor</div>
+                    </div>
+                    <div class="sig-box">
+                        <label>Advised by:</label>
+                        <input type="text" name="sigDean" placeholder="Dean's Name">
+                        <div class="sig-title">Dean</div>
+                    </div>
+                    <div class="sig-box">
+                        <label>Enrolled &amp; Approved by:</label>
+                        <input type="text" name="sigRegistrar" placeholder="Registrar's Name">
+                        <div class="sig-title">Registrar</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== SUBMIT BUTTON ===== -->
+            <div class="btn-group">
+                <button type="button" class="btn btn-primary" onclick="handleSubmit()">
+                    <i class="fas fa-paper-plane"></i> Submit Application
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+        /* -------- Generate Subject Table Rows -------- */
+        (function buildRows() {
+            const tbody = document.getElementById('subjectRows');
+            for (let i = 0; i < 8; i++) {
+                tbody.innerHTML += `
+                <tr>
+                    <td><input type="text" name="prev_code_${i}"></td>
+                    <td><input type="text" name="prev_no_${i}"></td>
+                    <td><input type="text" name="prev_title_${i}"></td>
+                    <td><input type="number" name="prev_units_${i}" min="0" max="9"></td>
+                    <td style="border-right: 2px solid #ccc;"><input type="text" name="prev_instr_${i}"></td>
+                    <td><input type="text" name="enr_code_${i}"></td>
+                    <td><input type="text" name="enr_no_${i}"></td>
+                    <td><input type="text" name="enr_title_${i}"></td>
+                    <td><input type="number" name="enr_units_${i}" min="0" max="9"></td>
+                    <td><input type="text" name="enr_instr_${i}"></td>
+                </tr>`;
+            }
+        })();
+
+        /* -------- Header AY → Form Field Sync -------- */
+        document.getElementById('header-ay-input').addEventListener('input', function () {
+            document.getElementById('academicYear').value = this.value;
+        });
+
+        /* -------- Validation Helpers -------- */
+        function setError(fieldId, errId, condition) {
+            const field = document.getElementById(fieldId);
+            const err   = document.getElementById(errId);
+            if (condition) {
+                field.classList.add('invalid');
+                err.classList.add('show');
+                return false;
+            } else {
+                field.classList.remove('invalid');
+                err.classList.remove('show');
+                return true;
+            }
+        }
+
+        function isAYFormat(val) {
+            return /^\d{4}-\d{4}$/.test(val);
+        }
+
+        function isPHMobile(val) {
+            return /^09\d{9}$/.test(val);
+        }
+
+        function validateForm() {
+            let valid = true;
+
+            // Required text fields
+            const textFields = [
+                { id: 'lastName',   err: 'err-lastName',   msg: '' },
+                { id: 'givenName',  err: 'err-givenName',  msg: '' },
+                { id: 'address',    err: 'err-address',    msg: '' },
+                { id: 'birthplace', err: 'err-birthplace', msg: '' },
+                { id: 'birthdate',  err: 'err-birthdate',  msg: '' },
+                { id: 'fatherName', err: 'err-fatherName', msg: '' },
+                { id: 'motherName', err: 'err-motherName', msg: '' },
+                { id: 'elemSchool', err: 'err-elemSchool', msg: '' },
+                { id: 'secSchool',  err: 'err-secSchool',  msg: '' },
+                { id: 'studentSig', err: 'err-studentSig', msg: '' },
+            ];
+
+            textFields.forEach(f => {
+                const v = document.getElementById(f.id).value.trim();
+                if (!setError(f.id, f.err, !v)) valid = false;
+            });
+
+            // Required selects
+            const selectFields = [
+                { id: 'course',   err: 'err-course'   },
+                { id: 'year',     err: 'err-year'     },
+                { id: 'semester', err: 'err-semester' },
+                { id: 'sex',      err: 'err-sex'      },
+            ];
+            selectFields.forEach(f => {
+                const v = document.getElementById(f.id).value;
+                if (!setError(f.id, f.err, !v)) valid = false;
+            });
+
+            // Academic Year format
+            const ay = document.getElementById('academicYear').value.trim();
+            if (!setError('academicYear', 'err-academicYear', !isAYFormat(ay))) valid = false;
+
+            // Mobile number
+            const mob = document.getElementById('mobileNo').value.trim();
+            if (!setError('mobileNo', 'err-mobileNo', !isPHMobile(mob))) valid = false;
+
+            // LRN: optional but if filled must be 12 digits
+            const lrn = document.getElementById('lrn').value.trim();
+            if (lrn && !/^\d{12}$/.test(lrn)) {
+                if (!setError('lrn', 'err-lrn', true)) valid = false;
+            } else {
+                setError('lrn', 'err-lrn', false);
+            }
+
+            return valid;
+        }
+
+        /* -------- Live-clear errors on input -------- */
+        document.querySelectorAll('input, select').forEach(el => {
+            el.addEventListener('input', function () {
+                if (this.id) {
+                    this.classList.remove('invalid');
+                    const err = document.getElementById('err-' + this.id);
+                    if (err) err.classList.remove('show');
+                }
+                document.getElementById('globalAlert').classList.remove('show');
+            });
+            el.addEventListener('change', function () {
+                if (this.id) {
+                    this.classList.remove('invalid');
+                    const err = document.getElementById('err-' + this.id);
+                    if (err) err.classList.remove('show');
+                }
+            });
+        });
+
+        /* -------- Reference Number Generator -------- */
+        function generateRef() {
+            const year = new Date().getFullYear();
+            const rand = Math.floor(10000000 + Math.random() * 90000000);
+            return `MPCI-${year}-${rand}`;
+        }
+
+        /* -------- Submit Handler -------- */
+        function handleSubmit() {
+            const isValid = validateForm();
+
+            if (!isValid) {
+                document.getElementById('globalAlert').classList.add('show');
+                // Scroll to first invalid field
+                const firstErr = document.querySelector('.invalid');
+                if (firstErr) {
+                    firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+                return;
+            }
+
+            // All good — show success modal
+            document.getElementById('refNumber').textContent = generateRef();
+            document.getElementById('successModal').classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        /* -------- Close Modal -------- */
+        function closeModal() {
+            document.getElementById('successModal').classList.remove('show');
+            document.body.style.overflow = '';
+            // Optionally reset form
+            document.getElementById('enrollForm').reset();
+            document.getElementById('header-ay-input').value = '2025-2026';
+            document.getElementById('academicYear').value = '2025-2026';
+            // Clear validation states
+            document.querySelectorAll('.invalid').forEach(el => el.classList.remove('invalid'));
+            document.querySelectorAll('.error-msg.show').forEach(el => el.classList.remove('show'));
+        }
+
+        /* -------- Close modal on overlay click -------- */
+        document.getElementById('successModal').addEventListener('click', function (e) {
+            if (e.target === this) closeModal();
+        });
+    </script>
+
+</body>
+</html>
